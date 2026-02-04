@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heart Garden</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffd1dc 0%, #e8b4d8 50%, #d4a5c9 100%);
+      overflow: hidden;
+      font-family: 'Georgia', serif;
+      position: relative;
+    }
+
+    .garden {
+      width: 100%;
+      height: 100vh;
+      position: relative;
+    }
+
+    /* Floating particles */
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkle 3s ease-in-out infinite;
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: translateY(0) scale(0); }
+      50% { opacity: 1; transform: translateY(-20px) scale(1); }
+    }
+
+    /* Heart container */
+    .heart-container {
+      position: absolute;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .heart-container:hover .heart {
+      filter: drop-shadow(0 0 15px rgba(255, 105, 135, 0.8));
+      transform: scale(1.1);
+    }
+
+    .heart-container.bloomed {
+      cursor: default;
+    }
+
+    /* Heart shape */
+    .heart {
+      position: relative;
+      transition: all 0.3s ease, opacity 0.5s ease;
+    }
+
+    .heart svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+    }
+
+    /* Floating animation */
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-15px) rotate(2deg); }
+    }
+
+    .heart-container {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* Flower styles */
+    .flower {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .flower.visible {
+      opacity: 1;
+    }
+
+    .petal {
+      position: absolute;
+      width: 30px;
+      height: 50px;
+      background: linear-gradient(135deg, #ff6b8a 0%, #ff8fa3 50%, #ffb3c1 100%);
+      border-radius: 50% 50% 50% 50%;
+      transform-origin: center bottom;
+      opacity: 0;
+      transform: scale(0) rotate(0deg);
+      transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .flower.blooming .petal {
+      opacity: 1;
+      transform: scale(1) rotate(var(--rotation)) translateY(-20px);
+    }
+
+    .flower-center {
+      position: absolute;
+      width: 25px;
+      height: 25px;
+      background: linear-gradient(135deg, #ffd700 0%, #ffeb3b 100%);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s;
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    }
+
+    .flower.blooming .flower-center {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Message styles */
+    .message {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      font-size: 14px;
+      color: #8b4563;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.5s ease 0.4s;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .heart-container.bloomed .message {
+      opacity: 1;
+    }
+
+    /* Celebration overlay */
+    .celebration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: rgba(255, 209, 220, 0.95);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+      z-index: 100;
+    }
+
+    .celebration.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .celebration h1 {
+      font-size: 3rem;
+      color: #d63384;
+      text-align: center;
+      margin-bottom: 20px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .celebration p {
+      font-size: 1.5rem;
+      color: #8b4563;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Progress indicator */
+    .progress {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      color: rgba(139, 69, 99, 0.7);
+      background: rgba(255, 255, 255, 0.5);
+      padding: 8px 16px;
+      border-radius: 20px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .message {
+        font-size: 12px;
+        padding: 8px 15px;
+        max-width: 150px;
+        white-space: normal;
+      }
+
+      .celebration h1 {
+        font-size: 2rem;
+        padding: 0 20px;
+      }
+
+      .celebration p {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="garden" id="garden"></div>
+  <div class="progress" id="progress">0 / 15 hearts bloomed</div>
+  <div class="celebration" id="celebration">
+    <h1>My garden blooms for you</h1>
+    <p>Love, [Your Name]</p>
+  </div>
+
+  <script>
+    const messages = [
+      "You make every day better",
+      "My favorite person",
+      "Still falling for you",
+      "You're my home",
+      "Best decision I ever made",
+      "My partner in everything",
+      "You're my sunshine",
+      "Forever grateful for you",
+      "My heart is yours",
+      "You're simply the best",
+      "Love you endlessly",
+      "My favorite hello",
+      "You complete me",
+      "Always & forever",
+      "You're my everything"
+    ];
+
+    const heartColors = [
+      ['#ff6b8a', '#ff8fa3', '#ffb3c1'],
+      ['#e63946', '#f08080', '#ffb4a2'],
+      ['#ff4d6d', '#ff758f', '#ff8fab'],
+      ['#c9184a', '#ff4d6d', '#ff758f'],
+      ['#ff0a54', '#ff477e', '#ff7096']
+    ];
+
+    let bloomedCount = 0;
+    const totalHearts = 15;
+
+    function createHeart(index) {
+      const container = document.createElement('div');
+      container.className = 'heart-container';
+
+      // Random positioning
+      const x = 10 + Math.random() * 75;
+      const y = 10 + Math.random() * 65;
+      container.style.left = `${x}%`;
+      container.style.top = `${y}%`;
+
+      // Random size
+      const size = 50 + Math.random() * 40;
+      container.style.width = `${size}px`;
+      container.style.height = `${size}px`;
+
+      // Random animation delay
+      container.style.animationDelay = `${Math.random() * 2}s`;
+      container.style.animationDuration = `${2.5 + Math.random() * 1.5}s`;
+
+      // Random color scheme
+      const colors = heartColors[Math.floor(Math.random() * heartColors.length)];
+
+      // Heart SVG
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.innerHTML = `
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="heartGrad${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:${colors[0]}"/>
+              <stop offset="50%" style="stop-color:${colors[1]}"/>
+              <stop offset="100%" style="stop-color:${colors[2]}"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#heartGrad${index})" d="M50 88.9C25 71.5 5 55.5 5 35.9 5 21.4 16.4 10 30.9 10c9.2 0 17.6 5 22.1 12.4C57.5 15 65.9 10 75.1 10 89.6 10 101 21.4 101 35.9c0 19.6-20 35.6-45 53z" transform="translate(-3, 0)"/>
+        </svg>
+      `;
+
+      // Flower
+      const flower = document.createElement('div');
+      flower.className = 'flower';
+
+      // Create petals
+      const petalCount = 8;
+      for (let i = 0; i < petalCount; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        const rotation = (360 / petalCount) * i;
+        petal.style.setProperty('--rotation', `${rotation}deg`);
+        petal.style.transitionDelay = `${i * 0.05}s`;
+
+        // Position petals in a circle
+        const angle = (rotation * Math.PI) / 180;
+        petal.style.left = `${Math.cos(angle) * 5}px`;
+        petal.style.top = `${Math.sin(angle) * 5}px`;
+        petal.style.background = `linear-gradient(135deg, ${colors[0]} 0%, ${colors[1]} 50%, ${colors[2]} 100%)`;
+
+        flower.appendChild(petal);
+      }
+
+      const center = document.createElement('div');
+      center.className = 'flower-center';
+      flower.appendChild(center);
+
+      // Message
+      const message = document.createElement('div');
+      message.className = 'message';
+      message.textContent = messages[index % messages.length];
+
+      container.appendChild(heart);
+      container.appendChild(flower);
+      container.appendChild(message);
+
+      // Click handler
+      container.addEventListener('click', () => {
+        if (container.classList.contains('bloomed')) return;
+
+        container.classList.add('bloomed');
+        container.style.animation = 'none';
+        heart.style.opacity = '0';
+        heart.style.transform = 'scale(0)';
+        flower.classList.add('visible', 'blooming');
+
+        bloomedCount++;
+        document.getElementById('progress').textContent = `${bloomedCount} / ${totalHearts} hearts bloomed`;
+
+        if (bloomedCount === totalHearts) {
+          setTimeout(() => {
+            document.getElementById('celebration').classList.add('visible');
+          }, 1000);
+        }
+      });
+
+      return container;
+    }
+
+    function createParticles() {
+      const garden = document.getElementById('garden');
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+        particle.style.animationDelay = `${Math.random() * 3}s`;
+        particle.style.animationDuration = `${2 + Math.random() * 2}s`;
+        garden.appendChild(particle);
+      }
+    }
+
+    function init() {
+      const garden = document.getElementById('garden');
+
+      // Create hearts
+      for (let i = 0; i < totalHearts; i++) {
+        garden.appendChild(createHeart(i));
+      }
+
+      // Create ambient particles
+      createParticles();
+    }
+
+    init();
+  </script>
+</body>
+</html>
